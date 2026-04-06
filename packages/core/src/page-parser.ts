@@ -1,7 +1,15 @@
 import { getDominantLineFont, getRawLineText, isBoldFont, isItalicFont } from "./font-utils";
 import { average, toNumber } from "./math";
 import { mergeLineTexts, normalizeInlineText } from "./text-utils";
-import type { ParsedBlock, ParsedLine, ParsedPage, ResolvedOption, StructuredTextJson } from "./types";
+import type {
+  ParsedBlock,
+  ParsedImageBlock,
+  ParsedLine,
+  ParsedPage,
+  ParsedPageContent,
+  ResolvedOption,
+  StructuredTextJson,
+} from "./types";
 
 function parsePageData(
   pageIndex: number,
@@ -11,10 +19,33 @@ function parsePageData(
 ): ParsedPage {
   const blocks: ParsedBlock[] = [];
   const lines: ParsedLine[] = [];
+  const content: ParsedPageContent[] = [];
+  const images: ParsedImageBlock[] = [];
   const rawBlocks = Array.isArray(parsed.blocks) ? parsed.blocks : [];
+  let imageIndex = 0;
 
   for (let blockIndex = 0; blockIndex < rawBlocks.length; blockIndex += 1) {
     const rawBlock = rawBlocks[blockIndex];
+
+    if (rawBlock.type === "image") {
+      if (!option.processing.extractImages) {
+        continue;
+      }
+
+      images.push({
+        pageIndex,
+        imageIndex,
+        x: toNumber(rawBlock.bbox?.x),
+        y: toNumber(rawBlock.bbox?.y),
+        w: toNumber(rawBlock.bbox?.w),
+        h: toNumber(rawBlock.bbox?.h),
+        markdown: "",
+      });
+      content.push({ kind: "image", imageIndex });
+      imageIndex += 1;
+      continue;
+    }
+
     if (rawBlock.type !== "text" || !Array.isArray(rawBlock.lines) || rawBlock.lines.length === 0) {
       continue;
     }
@@ -93,10 +124,10 @@ function parsePageData(
       boldRatio: totalChars > 0 ? boldChars / totalChars : 0,
       italicRatio: totalChars > 0 ? italicChars / totalChars : 0,
     });
+    content.push({ kind: "text", blockIndex });
   }
 
-  return { index: pageIndex, width: pageWidth, blocks, lines };
+  return { index: pageIndex, width: pageWidth, blocks, lines, content, images };
 }
 
 export { parsePageData };
-

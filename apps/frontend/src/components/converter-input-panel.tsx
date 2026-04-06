@@ -86,7 +86,9 @@ export function ConverterInputPanel({
             <FileUp className="size-4" />
             {text.inputTitle}
           </CardTitle>
-          <CardDescription>{text.inputDescription}</CardDescription>
+          <CardDescription>{text.inputDescription}
+          {error ? <p className="text-destructive text-sm">{error}</p> : null}
+          </CardDescription>
           <CardAction>
             <CollapsibleTrigger asChild>
               <Button type="button" variant="outline">
@@ -140,7 +142,7 @@ export function ConverterInputPanel({
               />
             </div>
 
-            <div className="grid gap-3 md:grid-cols-2">
+            <div className="grid gap-3">
               {optionItems.map((item) => {
                 const fieldId = `option-${item.key}`
 
@@ -171,8 +173,6 @@ export function ConverterInputPanel({
             </div>
           </CollapsibleContent>
 
-          {isConverting ? <p className="text-sm">{text.converting}</p> : null}
-          {error ? <p className="text-destructive text-sm">{error}</p> : null}
         </CardContent>
       </Collapsible>
     </Card>

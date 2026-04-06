@@ -38,6 +38,8 @@ function createPageRenderer(
       ? resolvedStrategies.tableDetector(page, bodyFontSize, option)
       : [];
     const regionByBlock = new Map<number, TableRegion>();
+    const blockByIndex = new Map(page.blocks.map((block) => [block.blockIndex, block]));
+    const imageByIndex = new Map(page.images.map((image) => [image.imageIndex, image]));
 
     for (const region of tableRegions) {
       for (const blockIndex of region.blockIndices) {
@@ -48,6 +50,10 @@ function createPageRenderer(
     const emittedRegions = new Set<string>();
     const output: string[] = [];
     let pendingTextBlocks: ParsedBlock[] = [];
+    const contentEntries =
+      page.content.length > 0
+        ? page.content
+        : page.blocks.map((block) => ({ kind: "text", blockIndex: block.blockIndex } as const));
 
     const flushPending = (): void => {
       if (pendingTextBlocks.length === 0) {
@@ -69,7 +75,21 @@ function createPageRenderer(
       pendingTextBlocks = [];
     };
 
-    for (const block of page.blocks) {
+    for (const entry of contentEntries) {
+      if (entry.kind === "image") {
+        flushPending();
+        const image = imageByIndex.get(entry.imageIndex);
+        if (image?.markdown) {
+          output.push(image.markdown);
+        }
+        continue;
+      }
+
+      const block = blockByIndex.get(entry.blockIndex);
+      if (!block) {
+        continue;
+      }
+
       const region = regionByBlock.get(block.blockIndex);
       if (region) {
         flushPending();
@@ -89,4 +109,3 @@ function createPageRenderer(
 }
 
 export { createPageRenderer };
-

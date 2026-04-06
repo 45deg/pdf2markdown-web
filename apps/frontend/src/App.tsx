@@ -1,5 +1,6 @@
 import { Button } from "@workspace/ui/components/button"
-import { Languages } from "lucide-react"
+import type { ExtractedImage } from "@pdf2md/core"
+import { ExternalLink, FileText, Languages } from "lucide-react"
 import { useCallback, useState } from "react"
 
 import {
@@ -23,8 +24,10 @@ export function App() {
   const [copyStatus, setCopyStatus] = useState<CopyStatus>("idle")
   const [options, setOptions] = useState<ConverterOptionsState>(defaultOptions)
   const [loadedPdf, setLoadedPdf] = useState<LoadedPdf | null>(null)
+  const [images, setImages] = useState<ExtractedImage[]>([])
 
   const text = uiText[locale]
+  const outputBaseName = loadedPdf?.name.replace(/\.pdf$/i, "") || "converted"
 
   const convertLoadedPdf = useCallback(
     async (pdf: LoadedPdf, nextOptions: ConverterOptionsState) => {
@@ -33,10 +36,12 @@ export function App() {
       setCopyStatus("idle")
 
       try {
-        const { convertPdfToMarkdown } = await import("@pdf2md/core")
-        const result = await convertPdfToMarkdown(pdf.bytes, toCoreOption(nextOptions))
-        setMarkdown(result)
+        const { convertPdfToMarkdownWithAssets } = await import("@pdf2md/core")
+        const result = await convertPdfToMarkdownWithAssets(pdf.bytes, toCoreOption(nextOptions))
+        setMarkdown(result.markdown)
+        setImages(result.images)
       } catch (nextError) {
+        setImages([])
         if (nextError instanceof Error) {
           setError(nextError.message)
         } else {
@@ -81,17 +86,16 @@ export function App() {
       return
     }
 
-    const baseName = loadedPdf?.name.replace(/\.pdf$/i, "") || "converted"
     const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" })
     const url = URL.createObjectURL(blob)
     const link = document.createElement("a")
     link.href = url
-    link.download = `${baseName}.md`
+    link.download = `${outputBaseName}.md`
     document.body.appendChild(link)
     link.click()
     link.remove()
     URL.revokeObjectURL(url)
-  }, [loadedPdf, markdown])
+  }, [markdown, outputBaseName])
 
   const handleFile = useCallback(
     async (file: File) => {
@@ -139,8 +143,24 @@ export function App() {
     <div className="mx-auto flex min-h-svh w-full max-w-7xl flex-col gap-6 p-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-2">
-          <h1 className="text-2xl font-semibold">{text.title}</h1>
-          <p className="text-muted-foreground text-sm">{text.subtitle}</p>
+          <h1 className="flex items-center gap-2 text-2xl font-semibold">
+            <FileText className="size-6" />
+            {text.title}
+          </h1>
+          <p className="text-muted-foreground text-sm">{text.subtitle}
+            {" "}
+            {text.poweredBy}
+            {" "}
+            <a
+              href="https://mupdf.com/mupdf-js"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 underline underline-offset-2"
+            >
+              {text.mupdfJs}
+              <ExternalLink className="size-3" />
+            </a>
+          </p>
         </div>
         <div className="space-y-2">
           <p className="text-muted-foreground flex items-center justify-end gap-1 text-right text-xs">
@@ -185,6 +205,10 @@ export function App() {
         <ConverterOutputPanel
           text={text}
           markdown={markdown}
+          images={images}
+          showImagesTab={options.extractImages}
+          outputBaseName={outputBaseName}
+          isConverting={isConverting}
           copyStatus={copyStatus}
           onCopy={handleCopy}
           onDownload={handleDownload}

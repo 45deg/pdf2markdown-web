@@ -69,11 +69,33 @@ export type ParsedBlock = {
   italicRatio: number;
 };
 
+export type ParsedPageContent =
+  | {
+      kind: "text";
+      blockIndex: number;
+    }
+  | {
+      kind: "image";
+      imageIndex: number;
+    };
+
+export type ParsedImageBlock = {
+  pageIndex: number;
+  imageIndex: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  markdown: string;
+};
+
 export type ParsedPage = {
   index: number;
   width: number;
   blocks: ParsedBlock[];
   lines: ParsedLine[];
+  content: ParsedPageContent[];
+  images: ParsedImageBlock[];
 };
 
 export type ConversionDiagnostic = {
@@ -92,6 +114,7 @@ export type Option = {
     emphasisDetection?: boolean;
     lineNormalization?: boolean;
     cjkSpacingNormalization?: boolean;
+    extractImages?: boolean;
   };
   diagnostics?: {
     detectTruncatedContent?: boolean;
@@ -123,4 +146,22 @@ export type TableRegion = {
 export type NumberCluster = {
   center: number;
   count: number;
+};
+
+export type ExtractedImage = {
+  id: string;
+  name: string;
+  path: string;
+  mimeType: string;
+  page: number;
+  index: number;
+  width: number;
+  height: number;
+  byteSize: number;
+  bytes: Uint8Array;
+};
+
+export type ConversionResult = {
+  markdown: string;
+  images: ExtractedImage[];
 };

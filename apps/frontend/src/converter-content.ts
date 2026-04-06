@@ -9,6 +9,7 @@ export type ConverterOptionsState = {
   emphasisDetection: boolean
   lineNormalization: boolean
   cjkSpacingNormalization: boolean
+  extractImages: boolean
   detectTruncatedContent: boolean
 }
 
@@ -65,6 +66,14 @@ export const optionItems: OptionItem[] = [
     },
   },
   {
+    key: "extractImages",
+    label: { en: "Extract images (XObject)", ja: "画像抽出 (XObject)" },
+    description: {
+      en: "Extract image XObjects and insert markdown image paths in place.",
+      ja: "画像XObjectを抽出し、該当位置にMarkdown画像パスを挿入します。",
+    },
+  },
+  {
     key: "detectTruncatedContent",
     label: { en: "Truncation diagnostics", ja: "省略診断" },
     description: {
@@ -80,6 +89,7 @@ export const defaultOptions: ConverterOptionsState = {
   emphasisDetection: true,
   lineNormalization: true,
   cjkSpacingNormalization: true,
+  extractImages: false,
   detectTruncatedContent: false,
 }
 
@@ -87,6 +97,8 @@ export const uiText = {
   en: {
     title: "PDF to Markdown Converter",
     subtitle: "Convert PDF content with configurable parsing options and markdown preview.",
+    poweredBy: "Powered by",
+    mupdfJs: "MuPDF.js",
     language: "Language",
     inputTitle: "Input",
     inputDescription: "Upload a PDF and configure conversion behavior.",
@@ -100,22 +112,33 @@ export const uiText = {
     applyOptions: "Apply options",
     converting: "Converting...",
     outputTitle: "Output",
-    outputDescription: "Switch between raw markdown and rendered preview.",
+    outputDescription: "Switch between markdown, preview, and extracted images.",
     copyOutput: "Copy",
     copied: "Copied",
     download: "Download .md",
     copyFailed: "Copy failed. Try again.",
     markdownTab: "Markdown",
     previewTab: "Preview",
+    imagesTab: "Images",
     markdownPlaceholder: "Converted markdown will appear here.",
     previewPlaceholder: "Converted markdown preview will appear here.",
+    imagesPlaceholder: "Extracted images will appear here when image extraction is enabled.",
+    imagePageLabel: "Page",
+    imageDimensionsLabel: "Size",
+    imageFileSizeLabel: "File size",
+    downloadImage: "Download image",
+    downloadImagesZip: "Download images (.zip)",
+    creatingZip: "Creating ZIP...",
+    imageDownloadFailed: "Failed to download images. Try again.",
     selectPdfError: "Please choose a PDF file.",
     readPdfError: "Failed to read PDF file.",
     convertError: "Failed to convert PDF.",
   },
   ja: {
     title: "PDF to Markdown Converter",
-    subtitle: "解析オプションを調整しながらPDFをMarkdownへ変換できます。",
+    subtitle: "PDFをMarkdownへ変換できます。",
+    poweredBy: "Powered by",
+    mupdfJs: "MuPDF.js",
     language: "言語",
     inputTitle: "入力",
     inputDescription: "PDFをアップロードし、変換オプションを設定します。",
@@ -129,15 +152,24 @@ export const uiText = {
     applyOptions: "オプションを適用",
     converting: "変換中...",
     outputTitle: "出力",
-    outputDescription: "Markdownとプレビューを切り替えできます。",
+    outputDescription: "Markdown・プレビュー・抽出画像を切り替えできます。",
     copyOutput: "コピー",
     copied: "コピー済み",
     download: ".md をダウンロード",
     copyFailed: "コピーに失敗しました。再試行してください。",
     markdownTab: "Markdown",
     previewTab: "プレビュー",
+    imagesTab: "Images",
     markdownPlaceholder: "ここに変換結果のMarkdownが表示されます。",
     previewPlaceholder: "ここに変換結果のプレビューが表示されます。",
+    imagesPlaceholder: "画像抽出が有効な場合、ここに抽出画像が表示されます。",
+    imagePageLabel: "ページ",
+    imageDimensionsLabel: "サイズ",
+    imageFileSizeLabel: "ファイルサイズ",
+    downloadImage: "画像をダウンロード",
+    downloadImagesZip: "画像をZIPでダウンロード",
+    creatingZip: "ZIPを作成中...",
+    imageDownloadFailed: "画像のダウンロードに失敗しました。再試行してください。",
     selectPdfError: "PDFファイルを選択してください。",
     readPdfError: "PDFの読み込みに失敗しました。",
     convertError: "PDFの変換に失敗しました。",
@@ -154,6 +186,7 @@ export function toCoreOption(options: ConverterOptionsState): Option {
       emphasisDetection: options.emphasisDetection,
       lineNormalization: options.lineNormalization,
       cjkSpacingNormalization: options.cjkSpacingNormalization,
+      extractImages: options.extractImages,
     },
     diagnostics: {
       detectTruncatedContent: options.detectTruncatedContent,

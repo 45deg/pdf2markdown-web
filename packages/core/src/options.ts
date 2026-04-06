@@ -8,6 +8,7 @@ function resolveOptions(option: Option | undefined): ResolvedOption {
       emphasisDetection: option?.processing?.emphasisDetection ?? true,
       lineNormalization: option?.processing?.lineNormalization ?? true,
       cjkSpacingNormalization: option?.processing?.cjkSpacingNormalization ?? true,
+      extractImages: option?.processing?.extractImages ?? false,
     },
     diagnostics: {
       detectTruncatedContent: option?.diagnostics?.detectTruncatedContent ?? false,
@@ -17,4 +18,3 @@ function resolveOptions(option: Option | undefined): ResolvedOption {
 }
 
 export { resolveOptions };
-
