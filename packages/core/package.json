@@ -20,8 +20,7 @@
   ],
   "scripts": {
     "build": "tsup",
-    "dev": "tsup --watch",
-    "test-run": "tsx scripts/test-run.ts"
+    "dev": "tsup --watch"
   },
   "dependencies": {
     "mupdf": "latest"

@@ -158,7 +158,10 @@ export function App() {
               className="inline-flex items-center gap-1 underline underline-offset-2"
             >
               {text.mupdfJs}
-              <ExternalLink className="size-3" />
+            </a>
+            <span className="mx-1 text-muted-foreground">|</span>
+            <a href="https://github.com/45deg/pdf2markdown-web" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 underline underline-offset-2">
+              Source
             </a>
           </p>
         </div>
